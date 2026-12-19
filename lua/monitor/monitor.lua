@@ -1,4 +1,3 @@
-local popup = require("plenary.popup")
 local utils = require("monitor.utils")
 local M = {}
 Monitor_win_id = nil
@@ -17,6 +16,8 @@ local preferred_resolution = {}
 local hint_highlights = {}
 local ns = vim.api.nvim_create_namespace("monitor.nvim")
 vim.api.nvim_set_hl(0, "MonitorCurrentResolution", { default = true, link = "Search" })
+vim.api.nvim_set_hl(0, "MonitorWindow", { default = true, link = "NormalFloat" })
+vim.api.nvim_set_hl(0, "MonitorBorder", { default = true, link = "FloatBorder" })
 function M.close_menu()
 	vim.api.nvim_win_close(Monitor_win_id, true)
 	Monitor_win_id = nil
@@ -30,18 +31,19 @@ local function create_window(width)
 	end
 	width = width or 60
 	local height = 10
-	local borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" }
 	local bufnr = vim.api.nvim_create_buf(false, false)
-	local win_id, win = popup.create(bufnr, {
-		title = "Monitor",
-		highlight = "MonitorWindow",
-		borderchars = borderchars,
-		minheight = height,
-		minwidth = width,
-		line = math.floor(((vim.o.lines - height) / 2) - 1),
+	local win_id = vim.api.nvim_open_win(bufnr, true, {
+		relative = "editor",
+		width = width,
+		height = height,
+		row = math.floor((vim.o.lines - height) / 2) - 1,
 		col = math.floor((vim.o.columns - width) / 2),
+		style = "minimal",
+		border = "rounded",
+		title = "Monitor",
+		title_pos = "center",
 	})
-	vim.api.nvim_win_set_option(win.border.win_id, "winhl", "Normal:MonitorBorder")
+	vim.wo[win_id].winhighlight = "NormalFloat:MonitorWindow,FloatBorder:MonitorBorder"
 	return {
 		bufnr = bufnr,
 		win_id = win_id,
@@ -374,9 +376,9 @@ function M.monitor(...)
 	Monitor_win_id = win_info.win_id
 	Monitor_bufnr = win_info.bufnr
 	-- check for toggle
-	vim.api.nvim_win_set_option(Monitor_win_id, "number", true)
+	vim.wo[Monitor_win_id].number = true
 	-- keep long resolution lists on one line, scrollable to the right
-	vim.api.nvim_win_set_option(Monitor_win_id, "wrap", false)
+	vim.wo[Monitor_win_id].wrap = false
 	vim.api.nvim_buf_set_name(Monitor_bufnr, "Monitor-menu")
 	vim.api.nvim_buf_set_lines(Monitor_bufnr, 0, #content, false, content)
 	for lnum, ranges in pairs(hint_highlights) do
@@ -387,9 +389,9 @@ function M.monitor(...)
 			})
 		end
 	end
-	vim.api.nvim_buf_set_option(Monitor_bufnr, "filetype", "monitor")
-	vim.api.nvim_buf_set_option(Monitor_bufnr, "buftype", "acwrite")
-	vim.api.nvim_buf_set_option(Monitor_bufnr, "bufhidden", "delete")
+	vim.bo[Monitor_bufnr].filetype = "monitor"
+	vim.bo[Monitor_bufnr].buftype = "acwrite"
+	vim.bo[Monitor_bufnr].bufhidden = "delete"
 	vim.api.nvim_buf_set_keymap(
 		Monitor_bufnr,
 		"n",

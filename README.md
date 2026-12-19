@@ -2,14 +2,13 @@
 Never want to leave your lovely Neovim surrounding? Then *monitor.nvim* is the perfect plugin for you <img src="./images/8276_Cool_Finger_Guns.png" alt="drawing" width="30"/>   
 Manage your Monitor-Setup through Neovim without leaving it ..Today!
 ## Installation
-It should be installable through all common nvim plugin-manager
-In addition you need to install: [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)
+It should be installable through all common nvim plugin-manager.
+It needs **Neovim 0.9+** and `xrandr`, no other plugins.
 
 For example with **Lazy.nvim**:
 ```
     {
         "HannHank/monitor.nvim",
-        dependencies = {"nvim-lua/plenary.nvim"}
     }
 
 ```
